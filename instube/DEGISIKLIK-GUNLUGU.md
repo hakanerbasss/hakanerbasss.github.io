@@ -14,6 +14,11 @@ her zaman en yenisidir. Kod okuyup tahmin etme — önce buraya bak.
 Kayıt şablonu — kopyala, doldur, **en üste** yapıştır:
 
 ```
+### 29.11.2026 — cv/: üç nokta (⋮) araç menüsü
+**Dal:** main · **Durum:** statik dosya
+
+- `cv/index.html`: Paylaş/Yazdır butonları yerine ⋮ menüsü: linki paylaş, PDF'i paylaş (cihaz destekliyorsa dosya olarak), linki kopyala, PDF indir, yazdır.
+
 ### 29.11.2026 — cv/: Yazdır butonu
 **Dal:** main · **Durum:** statik dosya
 

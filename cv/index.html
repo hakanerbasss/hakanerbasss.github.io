@@ -14,6 +14,7 @@ body{margin:0;background:#e9edf0}
 .topnav a{color:#c9dbe6;text-decoration:none;font-size:14px;font-weight:600;padding:7px 11px;border-radius:8px}
 .topnav a.on{background:#0f6a8e;color:#fff}
 .topnav a.dl{background:#fff;color:#12354a}
+.mw{position:relative}.mm{display:none;position:absolute;right:0;top:100%;margin-top:6px;background:#fff;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.28);min-width:190px;padding:6px;z-index:30}.mm.open{display:block}.mm a{display:block;color:#12354a;background:none;padding:10px 12px;font-size:14px;border-radius:8px;white-space:nowrap}.mm a:active,.mm a:hover{background:#e8f1f6}
 @media print{.topnav{display:none}}
 </style><style id="edu-css">
 .edu{width:794px;margin:16px auto 0;background:#fff;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.15);padding:16px 22px;box-sizing:border-box;font-family:'Inter',system-ui,sans-serif;border-left:6px solid #0f6a8e}
@@ -34,7 +35,7 @@ body{margin:0;background:#e9edf0}
 .po-edu .r span.y{color:#56626e;white-space:nowrap;font-size:10.5px}
 .po-ai{border:1px solid #cfdde6;border-left:4px solid #0f6a8e;border-radius:6px;padding:10px 14px;background:#f5f9fb;font-size:12px;line-height:1.45}
 .po-ai ul{margin:4px 0 0;padding-left:16px}
-</style></head><body><nav class="topnav"><span class="brand">Hakan Erbaş</span><a href="/cv/" class="on">CV</a><a href="/uygulamalarim/">Uygulamalarım</a><a href="https://github.com/hakanerbasss">GitHub</a><a href="https://www.youtube.com/@hakanerbasss">YouTube</a><a class="dl" href="/cv/Hakan-Erbas-CV.pdf" download>PDF indir</a><a class="dl" id="shareBtn" href="#">Paylaş</a><a class="dl" href="#" onclick="window.print();return false">Yazdır</a><a class="dl" id="installBtn" href="#" onclick="return false">Ana ekrana ekle</a></nav>
+</style></head><body><nav class="topnav"><span class="brand">Hakan Erbaş</span><a href="/cv/" class="on">CV</a><a href="/uygulamalarim/">Uygulamalarım</a><a href="https://github.com/hakanerbasss">GitHub</a><a href="https://www.youtube.com/@hakanerbasss">YouTube</a><a class="dl" href="/cv/Hakan-Erbas-CV.pdf" download>PDF indir</a><span class="mw"><a class="dl" id="moreBtn" href="#" aria-label="Daha fazla" style="font-size:18px;line-height:1;padding:5px 12px">⋮</a><div class="mm" id="moreMenu"><a href="#" data-a="link">🔗 Linki paylaş</a><a href="#" data-a="pdf">📄 PDF'i paylaş</a><a href="#" data-a="copy">📋 Linki kopyala</a><a href="/cv/Hakan-Erbas-CV.pdf" download>⬇️ PDF indir</a><a href="#" data-a="print">🖨️ Yazdır</a></div></span><a class="dl" id="installBtn" href="#" onclick="return false">Ana ekrana ekle</a></nav>
 <div class="wrap">
 <div class="edu" id="edu"><h2>Eğitim</h2>
 <div class="row"><div class="t main"><b>Biyomedikal Mühendisliği (Lisans)</b><br>Namık Kemal Üniversitesi, Çorlu Mühendislik Fakültesi · Diploma notu 3,04/4,00</div><div class="y">2010 – Tem 2014</div></div>
@@ -319,14 +320,19 @@ body{margin:0;background:#e9edf0}
 <div>• <b style="color:#12354a">Teknik iş ve öğrenme:</b> Tamir, devre ve mekanik projelerde araştırma, hesap ve problem çözme için yapay zekâdan yararlanıyorum.</div>
 </div></div>
 <script>
-(function(){var b=document.getElementById('shareBtn');if(!b)return;
-var u='https://hakanerbasss.github.io/cv/';
-b.addEventListener('click',function(e){e.preventDefault();
-if(navigator.share){navigator.share({title:'Hakan Erbaş – CV',text:'Hakan Erbaş – Biyomedikal Mühendisi, CV ve uygulamalarım',url:u}).catch(function(){});return;}
-var done=function(){var o=b.textContent;b.textContent='Link kopyalandı ✓';setTimeout(function(){b.textContent=o},2000)};
-if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(u).then(done,function(){prompt('Linki kopyala:',u)});}
-else{prompt('Linki kopyala:',u);}
-});})();
+(function(){var mb=document.getElementById('moreBtn'),mm=document.getElementById('moreMenu');if(!mb)return;
+var U='https://hakanerbasss.github.io/cv/',P='/cv/Hakan-Erbas-CV.pdf',T='Hakan Erbaş – CV';
+function close(){mm.classList.remove('open')}
+function toast(t){var d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#12354a;color:#fff;padding:10px 16px;border-radius:10px;font:600 14px system-ui;z-index:60';document.body.appendChild(d);setTimeout(function(){d.remove()},2200)}
+function copy(){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(U).then(function(){toast('Link kopyalandı ✓')},function(){prompt('Linki kopyala:',U)})}else{prompt('Linki kopyala:',U)}}
+function link(){if(navigator.share){navigator.share({title:T,text:'Hakan Erbaş – Biyomedikal Mühendisi, CV ve uygulamalarım',url:U}).catch(function(){})}else{copy()}}
+function pdf(){fetch(P).then(function(r){return r.blob()}).then(function(bl){var f=new File([bl],'Hakan-Erbas-CV.pdf',{type:'application/pdf'});
+if(navigator.canShare&&navigator.canShare({files:[f]})){return navigator.share({files:[f],title:T}).catch(function(){})}
+toast('Bu cihaz PDF paylaşmayı desteklemiyor, link paylaşılıyor');link()}).catch(function(){toast('PDF açılamadı');})}
+mb.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();mm.classList.toggle('open')});
+document.addEventListener('click',function(e){if(!mm.contains(e.target))close()});
+mm.addEventListener('click',function(e){var a=e.target.closest('a');if(!a)return;var k=a.getAttribute('data-a');if(k){e.preventDefault();close();if(k==='link')link();else if(k==='copy')copy();else if(k==='pdf')pdf();else if(k==='print')window.print();}else{close()}});
+})();
 </script>
 <script>
 function fit(){var z=Math.min(1,(document.documentElement.clientWidth-16)/794);document.querySelectorAll('.page,.edu').forEach(function(p){p.style.zoom=z})}
