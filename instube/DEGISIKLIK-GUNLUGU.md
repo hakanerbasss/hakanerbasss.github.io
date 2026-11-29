@@ -14,6 +14,11 @@ her zaman en yenisidir. Kod okuyup tahmin etme — önce buraya bak.
 Kayıt şablonu — kopyala, doldur, **en üste** yapıştır:
 
 ```
+### 29.11.2026 — cv/: yapay zekâ kartı sayfanın en altına taşındı
+**Dal:** main · **Durum:** statik dosya
+
+- `cv/index.html`: web görünümünde "Yapay Zekâ ile Çalışma" kartı Eğitim kartının altından alınıp CV sayfalarının altına konuldu (PDF'te zaten 2. sayfada).
+
 ### 29.11.2026 — cv/: belediye görev adları TİS'e göre, giriş/çıkış tarihi
 **Dal:** main · **Durum:** statik dosya (PDF Actions ile yenilenir)
 
