@@ -14,6 +14,11 @@ her zaman en yenisidir. Kod okuyup tahmin etme — önce buraya bak.
 Kayıt şablonu — kopyala, doldur, **en üste** yapıştır:
 
 ```
+### 29.11.2026 — cv/: belediye deneyimi vurgulandı
+**Dal:** main · **Durum:** statik dosya (PDF Actions ile yenilenir)
+
+- `cv/index.html`: Avcılar Belediyesi deneyimi renkli kutu + maddelerle öne çıkarıldı.
+
 ### 29.11.2026 — cv/: iletişim bölümüne site adresi eklendi
 **Dal:** main · **Durum:** yalnızca statik dosya (PDF Actions ile yenilenir)
 
