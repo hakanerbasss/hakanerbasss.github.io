@@ -14,6 +14,11 @@ her zaman en yenisidir. Kod okuyup tahmin etme — önce buraya bak.
 Kayıt şablonu — kopyala, doldur, **en üste** yapıştır:
 
 ```
+### 29.11.2026 — cv/: iletişim bölümüne site adresi eklendi
+**Dal:** main · **Durum:** yalnızca statik dosya (PDF Actions ile yenilenir)
+
+- `cv/index.html`: yan şerit İletişim listesine `hakanerbasss.github.io/cv` bağlantısı.
+
 ### 27.11.2026 — TİS Asistanı vitrin sayfası: daha güçlü giriş, telefon çerçeveli galeri, "nasıl çalışır" ve teknik detaylar
 **Dal:** main · **Durum:** yalnızca statik dosya
 
