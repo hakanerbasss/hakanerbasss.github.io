@@ -14,6 +14,11 @@ her zaman en yenisidir. Kod okuyup tahmin etme — önce buraya bak.
 Kayıt şablonu — kopyala, doldur, **en üste** yapıştır:
 
 ```
+### 29.11.2026 — cv/: Ödüller kartı, proje listesi sadeleştirildi
+**Dal:** main · **Durum:** statik dosya
+
+- `cv/index.html`: bitirme tezi Lisans satırından kaldırıldı; web'de ayrı "Ödüller" kartı, PDF 2. sayfada "Ödüller" kutusu; projeler: TİS Asistanı, Baretim Mavi, WhatsApp API.
+
 ### 29.11.2026 — cv/: 2. sayfaya "Ödül" kutusu
 **Dal:** main · **Durum:** statik dosya
 
