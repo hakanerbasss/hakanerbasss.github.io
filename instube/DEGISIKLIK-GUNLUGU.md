@@ -14,6 +14,11 @@ her zaman en yenisidir. Kod okuyup tahmin etme — önce buraya bak.
 Kayıt şablonu — kopyala, doldur, **en üste** yapıştır:
 
 ```
+### 29.11.2026 — cv/: ikinci telefon hattı eklendi
+**Dal:** main · **Durum:** statik dosya
+
+- `cv/index.html`: İletişim listesine ikinci telefon numarası.
+
 ### 29.11.2026 — cv/: açık adres eklendi
 **Dal:** main · **Durum:** statik dosya
 
