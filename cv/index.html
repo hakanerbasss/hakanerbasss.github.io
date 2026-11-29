@@ -15,7 +15,7 @@ body{margin:0;background:#e9edf0}
 .topnav a.on{background:#0f6a8e;color:#fff}
 .topnav a.dl{background:#fff;color:#12354a}
 .mw{position:relative}.mm{display:none;position:absolute;right:0;top:100%;margin-top:6px;background:#fff;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.28);min-width:190px;padding:6px;z-index:30}.mm.open{display:block}.mm a{display:block;color:#12354a;background:none;padding:10px 12px;font-size:14px;border-radius:8px;white-space:nowrap}.mm a:active,.mm a:hover{background:#e8f1f6}
-@media print{.topnav{display:none}}
+@media print{.topnav{display:none}.page,.edu{zoom:1!important}.wrap{width:auto!important;overflow:visible!important}html,body{overflow:visible!important}}
 </style><style id="edu-css">
 .edu{width:794px;margin:16px auto 0;background:#fff;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.15);padding:16px 22px;box-sizing:border-box;font-family:'Inter',system-ui,sans-serif;border-left:6px solid #0f6a8e}
 .edu h2{margin:0 0 10px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#0f6a8e;font-weight:700}
@@ -336,5 +336,5 @@ mm.addEventListener('click',function(e){var a=e.target.closest('a');if(!a)return
 </script>
 <script>
 function fit(){var z=Math.min(1,(document.documentElement.clientWidth-16)/794);document.querySelectorAll('.page,.edu').forEach(function(p){p.style.zoom=z})}
-fit();addEventListener('resize',fit);
+fit();addEventListener('resize',fit);addEventListener('beforeprint',function(){document.querySelectorAll('.page,.edu').forEach(function(p){p.style.zoom=1})});addEventListener('afterprint',fit);
 </script><script src="/cv/pwa.js"></script></body></html>

@@ -14,6 +14,11 @@ her zaman en yenisidir. Kod okuyup tahmin etme — önce buraya bak.
 Kayıt şablonu — kopyala, doldur, **en üste** yapıştır:
 
 ```
+### 29.11.2026 — cv/: telefonda yazdırma küçük çıkıyordu
+**Dal:** main · **Durum:** statik dosya
+
+- `cv/index.html`: ekran sığdırma zoom'u (fit) baskıda sıfırlandı (print CSS + beforeprint/afterprint).
+
 ### 29.11.2026 — cv/: üç nokta (⋮) araç menüsü
 **Dal:** main · **Durum:** statik dosya
 
