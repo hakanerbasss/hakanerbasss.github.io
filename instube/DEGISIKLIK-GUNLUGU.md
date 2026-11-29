@@ -14,6 +14,11 @@ her zaman en yenisidir. Kod okuyup tahmin etme — önce buraya bak.
 Kayıt şablonu — kopyala, doldur, **en üste** yapıştır:
 
 ```
+### 29.11.2026 — cv/: bitirme tezi ve 2014 Tüyap yarışma birinciliği
+**Dal:** main · **Durum:** statik dosya
+
+- `cv/index.html`: Lisans satırlarına bitirme tezi (yürüyüş analizi cihazı, düz taban/basınç noktaları, ortopedik ayakkabı) ve 2014 Tüyap Biyomedikal Mühendisleri Yarışması 1.'lik ödülü.
+
 ### 29.11.2026 — cv/: "Tam burslu" vurgusu öne alındı
 **Dal:** main · **Durum:** statik dosya
 
