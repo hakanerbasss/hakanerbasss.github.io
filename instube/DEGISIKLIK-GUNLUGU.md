@@ -14,6 +14,11 @@ her zaman en yenisidir. Kod okuyup tahmin etme — önce buraya bak.
 Kayıt şablonu — kopyala, doldur, **en üste** yapıştır:
 
 ```
+### 29.11.2026 — cv/: TED Koleji tam burslu + İngilizce ağırlıklı
+**Dal:** main · **Durum:** statik dosya
+
+- `cv/index.html`: TED Karabük Koleji satırlarına "tam burslu (bursluluk sınavı)" ve "İngilizce ağırlıklı eğitim".
+
 ### 29.11.2026 — cv/: telefonda yazdırınca arka plan renkleri basılsın
 **Dal:** main · **Durum:** statik dosya
 
