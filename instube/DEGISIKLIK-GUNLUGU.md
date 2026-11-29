@@ -14,6 +14,11 @@ her zaman en yenisidir. Kod okuyup tahmin etme — önce buraya bak.
 Kayıt şablonu — kopyala, doldur, **en üste** yapıştır:
 
 ```
+### 29.11.2026 — cv/: belediye görev adları TİS'e göre, giriş/çıkış tarihi
+**Dal:** main · **Durum:** statik dosya (PDF Actions ile yenilenir)
+
+- `cv/index.html`: belediye kutusu başlığı TİS görev adlarıyla (Temizlik Elemanı / Süpürgeci / Araç Arkası İşçisi), işveren Bathonea Yapı A.Ş., giriş 22.05.2026 – çıkış 15.11.2026, dört görev maddesi.
+
 ### 29.11.2026 — cv/: belediye deneyimi vurgulandı
 **Dal:** main · **Durum:** statik dosya (PDF Actions ile yenilenir)
 
