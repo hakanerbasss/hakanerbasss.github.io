@@ -14,6 +14,11 @@ her zaman en yenisidir. Kod okuyup tahmin etme — önce buraya bak.
 Kayıt şablonu — kopyala, doldur, **en üste** yapıştır:
 
 ```
+### 29.11.2026 — cv/: açık adres eklendi
+**Dal:** main · **Durum:** statik dosya
+
+- `cv/index.html`: İletişim listesinde "Avcılar / İstanbul" yerine açık mahalle/sokak adresi.
+
 ### 29.11.2026 — cv/: yapay zekâ kartı sayfanın en altına taşındı
 **Dal:** main · **Durum:** statik dosya
 
