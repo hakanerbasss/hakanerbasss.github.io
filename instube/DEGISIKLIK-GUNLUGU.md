@@ -14,6 +14,11 @@ her zaman en yenisidir. Kod okuyup tahmin etme — önce buraya bak.
 Kayıt şablonu — kopyala, doldur, **en üste** yapıştır:
 
 ```
+### 29.11.2026 — cv/: 2. sayfaya "Ödül" kutusu
+**Dal:** main · **Durum:** statik dosya
+
+- `cv/index.html`: 2. sayfa üstüne 2014 Tüyap Biyomedikal Mühendisleri Yarışması birinciliği kutusu.
+
 ### 29.11.2026 — cv/: bitirme tezi ve 2014 Tüyap yarışma birinciliği
 **Dal:** main · **Durum:** statik dosya
 
