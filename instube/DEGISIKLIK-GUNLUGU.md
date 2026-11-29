@@ -14,6 +14,11 @@ her zaman en yenisidir. Kod okuyup tahmin etme — önce buraya bak.
 Kayıt şablonu — kopyala, doldur, **en üste** yapıştır:
 
 ```
+### 29.11.2026 — cv/: Yazdır butonu
+**Dal:** main · **Durum:** statik dosya
+
+- `cv/index.html`: menüye "Yazdır" butonu (window.print, A4 2 sayfa baskı stili).
+
 ### 29.11.2026 — cv/: Paylaş butonu
 **Dal:** main · **Durum:** statik dosya
 
