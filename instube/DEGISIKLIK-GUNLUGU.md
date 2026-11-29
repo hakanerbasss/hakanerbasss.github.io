@@ -14,6 +14,11 @@ her zaman en yenisidir. Kod okuyup tahmin etme — önce buraya bak.
 Kayıt şablonu — kopyala, doldur, **en üste** yapıştır:
 
 ```
+### 29.11.2026 — cv/: telefonda yazdırınca arka plan renkleri basılsın
+**Dal:** main · **Durum:** statik dosya
+
+- `cv/index.html`: baskıda `print-color-adjust: exact` (lacivert yan şerit telefon yazdırmada beyaz çıkıp açık renkli yazılar okunmuyordu).
+
 ### 29.11.2026 — cv/: telefonda yazdırma küçük çıkıyordu
 **Dal:** main · **Durum:** statik dosya
 
