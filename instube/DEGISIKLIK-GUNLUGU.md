@@ -14,6 +14,12 @@ her zaman en yenisidir. Kod okuyup tahmin etme — önce buraya bak.
 Kayıt şablonu — kopyala, doldur, **en üste** yapıştır:
 
 ```
+### 30.11.2026 — cv/: "Son güncelleme" tarihi (otomatik)
+**Dal:** main · **Durum:** statik + Actions
+
+- `cv/index.html`: web üstünde "İş arıyorum · Son güncelleme" satırı, PDF 2. sayfa başlığında güncelleme tarihi (`<span class="gd">`).
+- `.github/workflows/cv-pdf.yml`: her cv/index.html push'unda tarih (Europe/Istanbul) otomatik yazılır; bot index.html'i de commit eder (bot push'u iş akışını tekrar tetiklemez).
+
 ### 29.11.2026 — cv/: Ödüller kartı, proje listesi sadeleştirildi
 **Dal:** main · **Durum:** statik dosya
 

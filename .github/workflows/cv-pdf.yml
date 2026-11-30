@@ -20,6 +20,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Güncelleme tarihini yaz
+        run: |
+          AYLAR=(Ocak Şubat Mart Nisan Mayıs Haziran Temmuz Ağustos Eylül Ekim Kasım Aralık)
+          M=$(TZ=Europe/Istanbul date +%-m); D=$(TZ=Europe/Istanbul date +%-d); Y=$(TZ=Europe/Istanbul date +%Y)
+          TARIH="$D ${AYLAR[$((M-1))]} $Y"
+          sed -i -E "s|(<span class=\"gd\">)[^<]*(</span>)|\1$TARIH\2|g" cv/index.html
       - name: PDF üret
         run: |
           CHROME=$(command -v google-chrome || command -v chromium || command -v chromium-browser)
@@ -30,5 +36,5 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add cv/Hakan-Erbas-CV.pdf
+          git add cv/Hakan-Erbas-CV.pdf cv/index.html
           git diff --cached --quiet || (git commit -m "cv: PDF otomatik güncellendi" && git push)
