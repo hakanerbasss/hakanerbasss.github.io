@@ -460,7 +460,7 @@ details summary{cursor:pointer;color:#94a3b8;font-size:13px;margin:6px 0}
 <div id="rlist"></div>
 <div id="rfind"></div>
 <div id="rinfo" class="meta" style="margin-top:12px"></div>
-<div class="meta" style="margin-top:8px"><a href="#" id="out">Çıkış</a> · <a href="https://hakanerbasss.github.io/cv/">← CV</a></div>
+<div class="meta" style="margin-top:8px"><a href="#" id="out">Çıkış</a> · <a href="https://cv.wizaicorp.com/">← CV</a></div>
 </div>
 
 <div id="box" style="display:none">

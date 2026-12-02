@@ -173,6 +173,11 @@ Kayıt şablonu — kopyala, doldur, **en üste** yapıştır:
 
 ## Kayıtlar
 
+### 02.12.2026 — cv.wizaicorp.com yayında, Transfer "← CV" bağlantısı güncellendi
+**Dal:** main · **Durum:** Worker Cloudflare'de kurulu ve çalışıyor
+
+- `transfer/app.py`: "← CV" bağlantısı `https://cv.wizaicorp.com/` adresine çevrildi (sunucuda `git pull` + `setup.sh` ile yayına girer).
+
 ### 02.12.2026 — cv.wizaicorp.com: sunucudan bağımsız Cloudflare Worker
 **Dal:** main · **Durum:** dosya hazır, Cloudflare panelinde kurulum bekliyor
 
