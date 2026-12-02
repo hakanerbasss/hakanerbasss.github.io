@@ -173,6 +173,15 @@ Kayıt şablonu — kopyala, doldur, **en üste** yapıştır:
 
 ## Kayıtlar
 
+### 02.12.2026 — transfer/: tek giriş şifresi + otomatik temizlik (disk dolmasın)
+**Commit:** `bu commit` · **Dal:** `main` · **Durum:** sunucuda güncelleme bekliyor (git pull + setup.sh)
+
+- Önceki tasarımda "kod" ve "yükleme parolası" iki ayrı alandı, karışıklık yarattı. Artık TEK şifre: önce giriş ekranı, doğru şifrede 30 günlük HttpOnly çerez, sonra kod alanı. Tüm `/api/*` çerez ister (indirme/önizleme de). 5 hatalı denemede IP 15 dk kilitlenir. Şifre değişince eski oturumlar geçersiz olur.
+- Hatalar düz metin döner (eskiden ham HTML 401 sayfası görünüyordu).
+- Disk: TTL 30 gün → 7 gün; her kutuda değil TÜM kutularda saatlik temizlik (eski kod sadece açılan kutuyu temizliyordu); toplam 5 GB aşılırsa en eskiler silinir; boş disk < 1,5 GB ise yükleme reddedilir. 507 hatası düzeltildi (werkzeug'da 507 yoktu, 500 veriyordu).
+- `transfer/setup.sh`: certbot'un HTTPS ayarı olan nginx dosyasını artık EZMİYOR (eskiden her çalışmada https düşerdi).
+- Şifre repoda YOK; sunucuda `/root/kodbox.env` içinde.
+
 ### 02.12.2026 — transfer/: sunucuya kuruldu, CV'ye "Transfer" sekmesi eklendi
 **Commit:** `bu commit` · **Dal:** `main` · **Durum:** yayında — https://transfer.wizaicorp.com/
 

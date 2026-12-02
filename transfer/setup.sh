@@ -37,7 +37,12 @@ systemctl restart transfer      # SADECE transfer
 
 # 5) nginx: yeni dosya ekle, test et, geçmezse geri al
 SA=/etc/nginx/sites-available/transfer.conf; SE=/etc/nginx/sites-enabled/transfer.conf
-sed "s|__TRANSFER_DOMAIN__|$DOMAIN|g" "$REPO_DIR/deploy/nginx/transfer.conf" > "$SA"
+# certbot HTTPS ayarini eklediyse dosyayi EZME (yoksa sertifika ayari silinir, site https'siz kalir)
+if [ -f "$SA" ] && grep -q ssl_certificate "$SA"; then
+  echo "nginx: transfer.conf zaten HTTPS'li, dokunulmadi"
+else
+  sed "s|__TRANSFER_DOMAIN__|$DOMAIN|g" "$REPO_DIR/deploy/nginx/transfer.conf" > "$SA"
+fi
 ln -sf "$SA" "$SE"
 if nginx -t 2>/dev/null; then
   systemctl reload nginx
