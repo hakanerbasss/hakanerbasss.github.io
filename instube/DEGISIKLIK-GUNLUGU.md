@@ -173,6 +173,16 @@ Kayıt şablonu — kopyala, doldur, **en üste** yapıştır:
 
 ## Kayıtlar
 
+### 02.12.2026 — transfer/: kalıcı adlı odalar (otomatik silme KALDIRILDI)
+**Commit:** `bu commit` · **Dal:** `main` · **Durum:** sunucuda güncelleme bekliyor (git pull + setup.sh)
+
+- Kullanıcı kararı: odalar önemli şeyleri saklamak için (ehliyet resmi, şifreler vb.) → otomatik silme YOK. Bir önceki kayıttaki "7 gün TTL + en eskileri sil" kaldırıldı; `KODBOX_TTL` varsayılan 0, eviction yok.
+- Disk koruması artık silmeden: toplam sınır (5 GB) veya boş disk < 1,5 GB ise yeni yükleme reddedilir (507).
+- Girişten sonra "Odalarım" ekranı: oda aç/gir, oda adı Türkçe karakterli olabilir (Şifreler); `I/İ/ı/i` aynı sayılır. Odayı komple sil, "Seç" ile çoklu seçip sil, tek tek sil.
+- Yeni uçlar: `GET/POST /meta/rooms` (liste/oluştur), `DELETE /api/<oda>` (oda sil), `POST /api/<oda>/delete` (çoklu sil). Olmayan odaya GET artık klasör oluşturmaz.
+- Test: backend + gerçek Chrome'da uçtan uca (giriş, oda, metin+resim, seçip silme, oda silme).
+- Dikkat: tüm odalar tek global şifreyle açılıyor; oda başına ayrı kilit YOK. Hassas veri (ehliyet, şifreler) için şifre uzun olmalı.
+
 ### 02.12.2026 — transfer/: tek giriş şifresi + otomatik temizlik (disk dolmasın)
 **Commit:** `bu commit` · **Dal:** `main` · **Durum:** sunucuda güncelleme bekliyor (git pull + setup.sh)
 

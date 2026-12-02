@@ -146,7 +146,8 @@ girince görür ve indirir (geçmişli). Diğer projelerden **tamamen bağımsı
 - **Python ortamı:** `transfer/.venv` (kendi venv'i). Sistem Python'una `pip install` YOK.
 - **Parola/ayar (repo dışı):** `/root/kodbox.env` (`KODBOX_PASS`). **Veri:** `/root/kodbox-data` (yedek alırken bunlar).
 - **Tek giriş şifresi** (`KODBOX_PASS`): sayfa önce şifre ister (30 gün çerez), sonra kodla kutu açılır. Şifreyi değiştirmek: `/root/kodbox.env` düzenle + `systemctl restart transfer` (eski oturumlar düşer).
-- **Disk koruması:** 7 gün sonra otomatik silinir (`KODBOX_TTL`), toplam 5 GB'ı aşarsa en eskiler silinir (`KODBOX_TOTAL_MB`), diskte 1,5 GB'dan az boş kalırsa yükleme reddedilir. Saatlik temizlik + her yüklemede.
+- **Odalar kalıcı:** girişten sonra "Odalarım" ekranı (Ehliyet, Şifreler gibi adlı odalar, Türkçe karakter olur). **HİÇBİR ŞEY otomatik silinmez** (`KODBOX_TTL=0`); öğeyi, seçilenleri veya odayı kullanıcı siler.
+- **Disk koruması (silmeden):** toplam `KODBOX_TOTAL_MB` (5 GB) dolarsa veya diskte 1,5 GB'dan az boş kalırsa YENİ yükleme reddedilir; eski veriye dokunulmaz.
 - **Güncelleme:** `cd ~/hakanerbasss.github.io && git pull --ff-only && DOMAIN=transfer.wizaicorp.com bash transfer/setup.sh` (HTTPS'li nginx dosyasına dokunmaz). Detay: `transfer/app.py` başındaki açıklama.
 
 ## Diğer Klasörler
