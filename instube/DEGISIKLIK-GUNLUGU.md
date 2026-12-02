@@ -173,6 +173,15 @@ Kayıt şablonu — kopyala, doldur, **en üste** yapıştır:
 
 ## Kayıtlar
 
+### 02.12.2026 — transfer/: metin notları (başlık + kopyalanacak metin) cilası
+**Commit:** `bu commit` · **Dal:** `main` · **Durum:** sunucuda güncelleme bekliyor (git pull + setup.sh)
+
+- Besteci etiketleri netleşti: "Başlık (ör. Fingerprint kodu)", "Kopyalanacak metin / kod / link…", buton "Notu kaydet".
+- Kopyala düğmesi geri bildirim veriyor ("Kopyalandı ✓", 1,5 sn) ve pano reddederse `execCommand` yedeği var. Panoya SADECE metin gider (başlık değil).
+- Tek satırlık kısa metin (≤200 karakter) monospace gösterilir (kod/parmak izi okunaklı).
+- "Düzenle" penceresi metin öğelerinde metnin kendisini de düzenletir (`PATCH` `{text}`; boş/200k üstü 400; dosyalarda yok sayılır).
+- Test: gerçek Chrome'da (pano okuma dahil) + backend.
+
 ### 02.12.2026 — transfer/: başlık + not, arama, filtre, sıralama
 **Commit:** `bu commit` · **Dal:** `main` · **Durum:** sunucuda güncelleme bekliyor (git pull + setup.sh)
 

@@ -346,6 +346,11 @@ def rename(code, iid):
         note = clean_note(body["note"])
         if note: meta["note"] = note
         else: meta.pop("note", None)
+    if "text" in body and meta.get("kind") == "text":
+        t = str(body["text"])
+        if not t.strip() or len(t) > 200_000:
+            abort(400, "Metin bos veya cok uzun")
+        meta["text"] = t
     tmp = path + ".tmp"
     with open(tmp, "w", encoding="utf-8") as fh:
         json.dump(meta, fh)
@@ -427,6 +432,7 @@ img.pv,video.pv{width:100%;max-height:60vh;object-fit:contain;border-radius:8px;
 .btns{display:flex;gap:6px}.btns>*{flex:1}.btns a button{width:100%}.btns button{padding:9px 6px}
 .room{cursor:pointer;display:flex;align-items:center;gap:10px}.room b{font-size:16px}.room .ic{font-size:26px}
 .head{display:flex;align-items:center;gap:8px;margin:6px 0}.head h2{flex:1;word-break:break-word}.head button{width:auto;flex:0 0 auto;padding:8px 12px;font-size:13px}
+pre.code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-all;font-size:14px}
 .note{margin:6px 0 8px;padding:8px 10px;background:#0f172a;border-radius:8px;font-size:14px;white-space:pre-wrap;color:#cbd5e1}
 details summary{cursor:pointer;color:#94a3b8;font-size:13px;margin:6px 0}
 .sel{display:flex;gap:10px;align-items:flex-start}.sel input[type=checkbox]{width:24px;height:24px;flex:0 0 auto;margin-top:2px}.sel>div{flex:1;min-width:0}
@@ -459,9 +465,9 @@ details summary{cursor:pointer;color:#94a3b8;font-size:13px;margin:6px 0}
 
 <div id="box" style="display:none">
 <div class="head"><button class="g" id="back">← Odalar</button><h2 id="rt"></h2><button class="g" id="selb">Seç</button><button class="r" id="delroom">Odayı sil</button></div>
-<input id="ttl" placeholder="Başlık (isteğe bağlı, metin için)" autocomplete="off" style="margin-bottom:6px">
-<textarea id="txt" rows="2" placeholder="Metin / link yaz…"></textarea>
-<div class="row"><button id="send">Metni gönder</button><button class="g" id="paste">Yapıştır</button></div>
+<input id="ttl" placeholder="Başlık (ör. Fingerprint kodu)" autocomplete="off" style="margin-bottom:6px">
+<textarea id="txt" rows="2" placeholder="Kopyalanacak metin / kod / link…"></textarea>
+<div class="row"><button id="send">Notu kaydet</button><button class="g" id="paste">Yapıştır</button></div>
 <div class="drop" id="drop">Dosyaları bırak veya <a href="#" id="pick">seç</a> (foto, ses, video, her şey)<input type="file" id="file" multiple hidden></div>
 <details><summary>Başlık / not ekle (isteğe bağlı)</summary>
 <input id="mtt" placeholder="Başlık (tek dosya yüklerken)" autocomplete="off" style="margin-bottom:6px">
@@ -480,6 +486,7 @@ details summary{cursor:pointer;color:#94a3b8;font-size:13px;margin:6px 0}
 <div id="ed" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:20;align-items:center;justify-content:center;padding:16px">
 <div class="card" style="width:100%;max-width:520px;margin:0"><b id="edt">Düzenle</b>
 <input id="edn" placeholder="Başlık / ad" autocomplete="off" style="margin:8px 0">
+<textarea id="edtx" rows="5" placeholder="Metin" style="display:none;margin-bottom:8px"></textarea>
 <textarea id="edo" rows="4" placeholder="Not — ör. ilkokul resmim, 3. sınıf"></textarea>
 <div id="edm" class="meta" style="margin:6px 0"></div>
 <div class="btns"><button id="eds">Kaydet</button><button class="g" id="edx">İptal</button></div></div></div>
@@ -544,7 +551,7 @@ if(!force&&s==sig)return;sig=s;tabs();selUi();
 setHtml($("#cnt"),`${a.length} / ${all.length} öğe`+(isActive()?` · <a href="#" onclick="clr();return false">Filtreleri temizle</a>`:""));
 setHtml($("#list"),a.map(x=>{const t=type(x),u=api("/"+x.id);let b;
 const acts=selMode?"":`<button class="g" onclick="ren('${x.id}')">Düzenle</button><button class="r" onclick="del('${x.id}')">Sil</button>`;
-if(t=="text")b=`${x.name?`<b>${esc(x.name)}</b><br>`:""}<pre>${esc(x.text)}</pre>${x.note?`<div class="note">${esc(x.note)}</div>`:""}<div class="btns"><button class="g" onclick="cp('${x.id}')">Kopyala</button>${acts}</div>`;
+if(t=="text")b=`${x.name?`<b>${esc(x.name)}</b><br>`:""}<pre${x.text.length<=200&&!x.text.includes("\n")?' class="code"':""}>${esc(x.text)}</pre>${x.note?`<div class="note">${esc(x.note)}</div>`:""}<div class="btns"><button onclick="cp('${x.id}',this)">Kopyala</button>${acts}</div>`;
 else{const pv=t=="img"?`<a href="${u}?inline=1" target="_blank"><img class="pv" loading="lazy" src="${u}?inline=1"></a>`
 :t=="video"?`<video class="pv" controls preload="metadata" src="${u}?inline=1"></video>`
 :t=="audio"?`<audio controls preload="none" src="${u}?inline=1"></audio>`:"";
@@ -565,12 +572,14 @@ const r=await fetch(api(""),{method:"DELETE"});if(await bad(r))return;if(!r.ok){
 async function load(){try{const r=await fetch(api(""));if(await bad(r))return;if(!r.ok){$("#st").textContent=await r.text();return}
 const j=await r.json();all=j.items;if(j.name)$("#rt").textContent=j.name;render();
 $("#info").textContent=`Bu oda ${sz(j.used)} · sunucu ${sz(j.total)} / ${sz(j.limit)} · `+(j.ttl?`${Math.round(j.ttl/86400)} gün sonra silinir`:"otomatik silinmez")}catch(e){}}
-window.cp=id=>navigator.clipboard.writeText(all.find(i=>i.id==id).text);
+async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){}
+try{const a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.focus();a.select();const ok=document.execCommand("copy");a.remove();return ok}catch(e){return false}}
+window.cp=async(id,btn)=>{const ok=await copyText(all.find(i=>i.id==id).text);const o="Kopyala";btn.textContent=ok?"Kopyalandı ✓":"Kopyalanamadı";setTimeout(()=>{btn.textContent=o},1500)};
 let edId="";
-window.ren=id=>{const x=all.find(i=>i.id==id);if(!x)return;edId=id;$("#edt").textContent=x.kind=="text"?"Metin başlığı ve notu":"Başlık ve not";
-$("#edn").value=x.name||"";$("#edn").placeholder=x.kind=="text"?"Başlık (boş bırakırsan kalkar)":"Başlık / ad (uzantı kalır)";$("#edo").value=x.note||"";$("#edm").textContent="";$("#ed").style.display="flex";setTimeout(()=>$("#edn").focus(),50)};
+window.ren=id=>{const x=all.find(i=>i.id==id);if(!x)return;edId=id;$("#edt").textContent=x.kind=="text"?"Metni, başlığı ve notu düzenle":"Başlık ve not";
+$("#edn").value=x.name||"";$("#edn").placeholder=x.kind=="text"?"Başlık (boş bırakırsan kalkar)":"Başlık / ad (uzantı kalır)";$("#edo").value=x.note||"";$("#edtx").style.display=x.kind=="text"?"block":"none";$("#edtx").value=x.text||"";$("#edm").textContent="";$("#ed").style.display="flex";setTimeout(()=>$("#edn").focus(),50)};
 $("#edx").onclick=()=>{$("#ed").style.display="none"};
-$("#eds").onclick=async()=>{const r=await fetch(api("/"+edId),{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:$("#edn").value,note:$("#edo").value})});
+$("#eds").onclick=async()=>{const r=await fetch(api("/"+edId),{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.assign({name:$("#edn").value,note:$("#edo").value},$("#edtx").style.display!="none"?{text:$("#edtx").value}:{}))});
 if(await bad(r)){$("#ed").style.display="none";return}if(!r.ok){$("#edm").textContent=await r.text();return}$("#ed").style.display="none";load()};
 window.del=async id=>{if(!confirm("Silinsin mi?"))return;const r=await fetch(api("/"+id),{method:"DELETE"});if(await bad(r))return;if(!r.ok)$("#st").textContent=await r.text();load()};
 $("#send").onclick=async()=>{const t=$("#txt").value;if(!t.trim())return;
