@@ -173,6 +173,11 @@ Kayıt şablonu — kopyala, doldur, **en üste** yapıştır:
 
 ## Kayıtlar
 
+### 02.12.2026 — cv/: iç adresler cv.wizaicorp.com oldu
+**Dal:** main · **Durum:** statik + Actions (PDF otomatik yenilenir)
+
+- `cv/index.html`: PDF başlığındaki görünen adres ve paylaşma bağlantısı (`var U`) `https://cv.wizaicorp.com/` yapıldı. Eski github.io/cv adresi de çalışmaya devam eder.
+
 ### 02.12.2026 — cv.wizaicorp.com yayında, Transfer "← CV" bağlantısı güncellendi
 **Dal:** main · **Durum:** Worker Cloudflare'de kurulu ve çalışıyor
 
