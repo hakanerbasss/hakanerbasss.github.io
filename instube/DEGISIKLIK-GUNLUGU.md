@@ -173,6 +173,13 @@ Kayıt şablonu — kopyala, doldur, **en üste** yapıştır:
 
 ## Kayıtlar
 
+### 02.12.2026 — transfer/: sunucuya kuruldu, CV'ye "Transfer" sekmesi eklendi
+**Commit:** `bu commit` · **Dal:** `main` · **Durum:** yayında — https://transfer.wizaicorp.com/
+
+- Kurulum `31.77.69.130` (Bathonea sunucusu) üzerinde `bash transfer/setup.sh` ile elle yapıldı, HTTPS certbot ile alındı. Bathonea (5001) etkilenmedi.
+- `cv/index.html`: üst menüye "Transfer" sekmesi (transfer.wizaicorp.com'a gider).
+- Hâlâ elle: `transfer-deploy.yml` otomatik tetiklenmiyor (workflow_dispatch). Bu repodaki `SSH_*` secret'ları eski sunucuya bakıyor olabilir; otomatik deploy için yeni sunucunun SSH secret'ları ayrıca tanımlanmalı. Güncelleme: sunucuda `cd ~/hakanerbasss.github.io && git pull && bash transfer/setup.sh`.
+
 ### 02.12.2026 — transfer/: kodla dosya/metin transferi (yeni, bağımsız servis)
 **Commit:** `bu commit` · **Dal:** `main` · **Durum:** yeni servis, port 8004 — sunucuya kurulum bekliyor
 

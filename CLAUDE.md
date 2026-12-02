@@ -141,7 +141,7 @@ Detay: `sitebot/README.md`.
 `transfer/` klasörü. Bir kod yaz, metin/foto/ses/video/dosya yükle; başka cihazda aynı kodu
 girince görür ve indirir (geçmişli). Diğer projelerden **tamamen bağımsız**.
 
-- **Port:** `8004` (yalnız 127.0.0.1) · **Erişim:** `https://transfer.wizaicorp.com/` (planlanan; sunucuya kurulum ve DNS bekliyor)
+- **Port:** `8004` (yalnız 127.0.0.1) · **Erişim:** `https://transfer.wizaicorp.com/` (CV'deki "Transfer" sekmesi) · **Sunucu:** TİS/Bathonea sunucusu `31.77.69.130` (Bathonea ile aynı makine, ayrı servis)
 - **Servis:** `systemctl status transfer` · **Kurulum/güncelleme:** `DOMAIN=transfer.wizaicorp.com bash transfer/setup.sh`
 - **Python ortamı:** `transfer/.venv` (kendi venv'i). Sistem Python'una `pip install` YOK.
 - **Parola/ayar (repo dışı):** `/root/kodbox.env` (`KODBOX_PASS`). **Veri:** `/root/kodbox-data` (yedek alırken bunlar).
