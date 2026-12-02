@@ -173,6 +173,16 @@ Kayıt şablonu — kopyala, doldur, **en üste** yapıştır:
 
 ## Kayıtlar
 
+### 02.12.2026 — transfer/: başlık + not, arama, filtre, sıralama
+**Commit:** `bu commit` · **Dal:** `main` · **Durum:** sunucuda güncelleme bekliyor (git pull + setup.sh)
+
+- Öğeye başlık (`name`) ve not (`note`, altında görünür, en fazla 1000 karakter). Yüklerken (`<details>`: başlık tek dosya için, not tüm dosyalara) veya sonradan "Düzenle" penceresi (`PATCH /api/<oda>/<id>` `{name?, note?}`; dosya adında uzantı korunur, boş ad 400).
+- Dosya adı artık Türkçe karakteri koruyor (`secure_filename` yerine `safe_name`; eskiden `ş→s`).
+- Oda içi: arama (ad/not/metin/mime), sıralama (tarih, ad, boyut), tarih (bugün/7/30/yıl/özel aralık) ve boyut filtresi, tür sekmeleri, "Filtreleri temizle"; hepsi istemci tarafında. Oda listesi: oda adı arama + sıralama + `GET /meta/search?q=` ile tüm odaların içinde arama (sonuca tıklayınca oda açılır, arama kutusu dolu).
+- Arama aksan ve büyük/küçük harf duyarsız (`fold`: I/İ/ı→i, NFD).
+- **HATA DÜZELTİLDİ:** arama kutusu odaktayken bir düğmeye/bağlantıya dokununca ilk dokunuş kayboluyordu (input `blur`→`change`→liste yeniden çizilir→hedef eleman yok olur→click düşer). Çözüm: metin kutularında `change` yok; `setHtml()` içerik aynıysa DOM'u yeniden kurmuyor (video/ses de kesilmiyor).
+- Test: backend + gerçek Chrome'da uçtan uca (yükle+not, düzenle, arama, filtre, sıralama, oda dışı arama).
+
 ### 02.12.2026 — transfer/: kalıcı adlı odalar (otomatik silme KALDIRILDI)
 **Commit:** `bu commit` · **Dal:** `main` · **Durum:** sunucuda güncelleme bekliyor (git pull + setup.sh)
 

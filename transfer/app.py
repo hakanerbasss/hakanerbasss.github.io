@@ -12,7 +12,6 @@ Ortam: KODBOX_PASS (zorunlu), KODBOX_DATA, KODBOX_TTL (sn, vars. 0 = hic silme),
 import os, re, json, time, uuid, hashlib, mimetypes, hmac, shutil, threading, unicodedata
 from collections import defaultdict, deque
 from flask import Flask, request, jsonify, send_file, abort, Response
-from werkzeug.utils import secure_filename
 from werkzeug.exceptions import HTTPException
 
 DATA = os.environ.get("KODBOX_DATA", os.path.expanduser("~/kodbox-data"))
@@ -108,6 +107,24 @@ def total_bytes():
     for root, _, files in os.walk(DATA):
         t += sum(os.path.getsize(os.path.join(root, f)) for f in files if f.endswith(".bin"))
     return t
+
+
+def safe_name(n, maxlen=120):
+    """Dosya/baslik adi: Turkce karakter korunur, tehlikeli karakterler atilir."""
+    n = unicodedata.normalize("NFKC", str(n or ""))
+    n = re.sub(r'[\x00-\x1f\x7f/\\:*?"<>|]', "", n).strip().strip(".").strip()
+    return n[:maxlen]
+
+
+def clean_note(n):
+    """Medya altindaki not: satir sonlari korunur, kontrol karakterleri atilir, en fazla 1000 karakter."""
+    return re.sub(r"[\x00-\x08\x0b-\x1f\x7f]", "", str(n or "")).strip()[:1000]
+
+
+def fold(s):
+    """Arama icin: buyuk/kucuk ve Turkce aksan farki yok (sifre = Şifre = ŞIFRE)."""
+    s = str(s or "").replace("İ", "i").replace("I", "i").replace("ı", "i").lower()
+    return "".join(ch for ch in unicodedata.normalize("NFD", s) if unicodedata.category(ch) != "Mn")
 
 
 def room_key(name):
@@ -257,12 +274,16 @@ def delete_many(code):
 @app.post("/api/<code>/text")
 def add_text(code):
     d = room(code, create=True)
-    text = (request.get_json(silent=True) or {}).get("text", "")
+    body = request.get_json(silent=True) or {}
+    text = body.get("text", "")
     if not text.strip() or len(text) > 200_000:
         abort(400, "Bos veya cok uzun metin")
-    i = uuid.uuid4().hex[:12]
-    with open(os.path.join(d, i + ".json"), "w", encoding="utf-8") as fh:
-        json.dump({"id": i, "kind": "text", "text": text, "t": time.time()}, fh)
+    meta = {"id": uuid.uuid4().hex[:12], "kind": "text", "text": text, "t": time.time()}
+    title = safe_name(body.get("name", ""), 80)
+    if title:
+        meta["name"] = title
+    with open(os.path.join(d, meta["id"] + ".json"), "w", encoding="utf-8") as fh:
+        json.dump(meta, fh)
     return jsonify(ok=True)
 
 
@@ -277,16 +298,86 @@ def add_file(code):
     for f in request.files.getlist("f"):
         if used_bytes(d) + n > ROOM_MB * 1024 * 1024:
             abort(413, "Bu odanin alani dolu, bir seyleri sil")
-        name = secure_filename(f.filename or "") or "dosya"
+        name = safe_name(f.filename) or "dosya"
+        title = safe_name(request.form.get("name", ""))
+        if title:                                   # baslik verildiyse uzanti korunur
+            name = title if os.path.splitext(title)[1] else title + os.path.splitext(name)[1]
+        note = clean_note(request.form.get("note", ""))
         mime = f.mimetype if f.mimetype and f.mimetype != "application/octet-stream" \
             else (mimetypes.guess_type(name)[0] or "application/octet-stream")
         i = uuid.uuid4().hex[:12]
         path = os.path.join(d, i + ".bin")
         f.save(path)
         with open(os.path.join(d, i + ".json"), "w", encoding="utf-8") as fh:
-            json.dump({"id": i, "kind": "file", "name": name, "mime": mime,
-                       "size": os.path.getsize(path), "t": time.time()}, fh)
+            meta = {"id": i, "kind": "file", "name": name, "mime": mime,
+                    "size": os.path.getsize(path), "t": time.time()}
+            if note:
+                meta["note"] = note
+            json.dump(meta, fh)
     return jsonify(ok=True)
+
+
+@app.patch("/api/<code>/<iid>")
+def rename(code, iid):
+    d = room(code)
+    if not re.fullmatch(r"[0-9a-f]{12}", iid):
+        abort(404)
+    path = os.path.join(d, iid + ".json")
+    try:
+        with open(path, encoding="utf-8") as fh:
+            meta = json.load(fh)
+    except (OSError, ValueError):
+        abort(404)
+    body = request.get_json(silent=True) or {}
+    if "name" in body:
+        if meta.get("kind") == "file":
+            nn = safe_name(body["name"])
+            if not nn:
+                abort(400, "Ad bos olamaz")
+            ext = os.path.splitext(meta.get("name", ""))[1]
+            if ext and not os.path.splitext(nn)[1]:
+                nn += ext                          # "ehliyet" -> "ehliyet.jpg" (uzanti korunur)
+            meta["name"] = nn
+        else:
+            nn = safe_name(body["name"], 80)       # metinde ad = baslik, bos birakilirsa kalkar
+            if nn: meta["name"] = nn
+            else: meta.pop("name", None)
+    if "note" in body:
+        note = clean_note(body["note"])
+        if note: meta["note"] = note
+        else: meta.pop("note", None)
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as fh:
+        json.dump(meta, fh)
+    os.replace(tmp, path)
+    return jsonify(ok=True, name=meta.get("name", ""), note=meta.get("note", ""))
+
+
+@app.get("/meta/search")
+def search_all():
+    q = fold(request.args.get("q", "").strip())
+    if len(q) < 2:
+        return jsonify(results=[], more=False)
+    out = []
+    for r in os.listdir(DATA):
+        d = os.path.join(DATA, r)
+        if not os.path.isfile(os.path.join(d, META)):
+            continue
+        rn = room_name(d)
+        for f in os.listdir(d):
+            if not ITEM_RE.match(f):
+                continue
+            try:
+                with open(os.path.join(d, f), encoding="utf-8") as fh:
+                    m = json.load(fh)
+            except Exception:
+                continue
+            if q in fold(" ".join([m.get("name", ""), m.get("note", ""), m.get("text", ""), m.get("mime", "")])):
+                out.append({"room": rn, "id": m.get("id"), "kind": m.get("kind"), "name": m.get("name", ""),
+                            "snippet": (m.get("text") or "")[:90], "note": (m.get("note") or "")[:90], "mime": m.get("mime", ""),
+                            "size": m.get("size", 0), "t": m.get("t", 0)})
+    out.sort(key=lambda x: -x["t"])
+    return jsonify(results=out[:100], more=len(out) > 100)
 
 
 @app.get("/api/<code>/<iid>")
@@ -322,9 +413,10 @@ PAGE = r"""<!doctype html><html lang="tr"><head><meta charset="utf-8">
 <style>
 *{box-sizing:border-box}body{font-family:system-ui,sans-serif;margin:0;background:#0f172a;color:#e2e8f0}
 main{max-width:720px;margin:0 auto;padding:14px;padding-bottom:90px}h1{font-size:20px;margin:6px 0 12px}h2{font-size:18px;margin:0}
-input,textarea,button{font:inherit;border-radius:10px;border:1px solid #334155;background:#1e293b;color:inherit;padding:11px;width:100%}
+input,textarea,button,select{font:inherit;border-radius:10px;border:1px solid #334155;background:#1e293b;color:inherit;padding:11px;width:100%}
+select{padding:10px 8px;min-width:0}
 button{background:#2563eb;border:0;cursor:pointer;font-weight:600}button.g{background:#334155}button.r{background:#7f1d1d}
-.row{display:flex;gap:8px;margin:8px 0}.row>*{flex:1}.row>button{flex:0 0 auto;width:auto;padding:11px 16px}
+.row{display:flex;gap:8px;margin:8px 0}.row>*{flex:1;min-width:0}.row>button{flex:0 0 auto;width:auto;padding:11px 16px}
 .card{background:#1e293b;border-radius:12px;padding:12px;margin:8px 0;word-break:break-word}
 .card pre{white-space:pre-wrap;margin:0 0 8px;font:inherit}.meta{font-size:12px;color:#94a3b8}
 .drop{border:2px dashed #475569;border-radius:12px;padding:16px;text-align:center;color:#94a3b8;margin:8px 0}
@@ -332,9 +424,11 @@ button{background:#2563eb;border:0;cursor:pointer;font-weight:600}button.g{backg
 img.pv,video.pv{width:100%;max-height:60vh;object-fit:contain;border-radius:8px;background:#000;margin:6px 0}audio{width:100%;margin:6px 0}
 .tabs{display:flex;gap:6px;overflow-x:auto;margin:10px 0}.tabs button{width:auto;flex:0 0 auto;padding:7px 12px;background:#334155;font-size:13px}.tabs button.on{background:#2563eb}
 .bar{height:6px;background:#334155;border-radius:3px;overflow:hidden;margin:6px 0;display:none}.bar i{display:block;height:100%;background:#22c55e;width:0}
-.btns{display:flex;gap:6px}.btns>*{flex:1}.btns a button{width:100%}
+.btns{display:flex;gap:6px}.btns>*{flex:1}.btns a button{width:100%}.btns button{padding:9px 6px}
 .room{cursor:pointer;display:flex;align-items:center;gap:10px}.room b{font-size:16px}.room .ic{font-size:26px}
 .head{display:flex;align-items:center;gap:8px;margin:6px 0}.head h2{flex:1;word-break:break-word}.head button{width:auto;flex:0 0 auto;padding:8px 12px;font-size:13px}
+.note{margin:6px 0 8px;padding:8px 10px;background:#0f172a;border-radius:8px;font-size:14px;white-space:pre-wrap;color:#cbd5e1}
+details summary{cursor:pointer;color:#94a3b8;font-size:13px;margin:6px 0}
 .sel{display:flex;gap:10px;align-items:flex-start}.sel input[type=checkbox]{width:24px;height:24px;flex:0 0 auto;margin-top:2px}.sel>div{flex:1;min-width:0}
 #selbar{position:fixed;left:0;right:0;bottom:0;background:#0b1220;border-top:1px solid #334155;padding:10px 14px;display:none;gap:8px;z-index:5}
 #selbar button{flex:1}
@@ -352,70 +446,117 @@ img.pv,video.pv{width:100%;max-height:60vh;object-fit:contain;border-radius:8px;
 
 <div id="rooms">
 <small>Odalarım — her iş için ayrı oda aç (ör. Ehliyet, Şifreler). İçindekileri sen silmedikçe silinmez.</small>
-<div class="row"><input id="nr" placeholder="Oda adı (ör. Şifreler)" autocapitalize="sentences" autocomplete="off" spellcheck="false">
+<div class="row"><input id="nr" placeholder="Yeni oda adı (ör. Şifreler)" autocapitalize="sentences" autocomplete="off" spellcheck="false">
 <button id="mk">Aç</button></div>
 <div id="rst" class="meta"></div>
+<div class="row"><input id="rq" type="search" placeholder="🔎 Oda veya içerik ara…" autocomplete="off" spellcheck="false">
+<select id="rs" style="flex:0 0 42%"><option value="new">Son kullanılan</option><option value="old">En eski</option><option value="az">Ad A → Z</option><option value="size">Boyut ↓</option><option value="count">Öğe sayısı ↓</option></select></div>
 <div id="rlist"></div>
+<div id="rfind"></div>
 <div id="rinfo" class="meta" style="margin-top:12px"></div>
 <div class="meta" style="margin-top:8px"><a href="#" id="out">Çıkış</a> · <a href="https://hakanerbasss.github.io/cv/">← CV</a></div>
 </div>
 
 <div id="box" style="display:none">
 <div class="head"><button class="g" id="back">← Odalar</button><h2 id="rt"></h2><button class="g" id="selb">Seç</button><button class="r" id="delroom">Odayı sil</button></div>
+<input id="ttl" placeholder="Başlık (isteğe bağlı, metin için)" autocomplete="off" style="margin-bottom:6px">
 <textarea id="txt" rows="2" placeholder="Metin / link yaz…"></textarea>
 <div class="row"><button id="send">Metni gönder</button><button class="g" id="paste">Yapıştır</button></div>
 <div class="drop" id="drop">Dosyaları bırak veya <a href="#" id="pick">seç</a> (foto, ses, video, her şey)<input type="file" id="file" multiple hidden></div>
+<details><summary>Başlık / not ekle (isteğe bağlı)</summary>
+<input id="mtt" placeholder="Başlık (tek dosya yüklerken)" autocomplete="off" style="margin-bottom:6px">
+<textarea id="mnt" rows="2" placeholder="Not — ör. ilkokul resmim, 3. sınıf (altında görünür, aramada bulunur)"></textarea></details>
 <div class="bar" id="bar"><i id="bi"></i></div><div id="st" class="meta"></div>
-<div class="tabs" id="tabs"></div><div id="list"></div><div id="info" class="meta"></div>
+
+<input id="q" type="search" placeholder="🔎 Bu odada ara (ad, not, metin)…" autocomplete="off" spellcheck="false" style="margin-top:10px">
+<div class="row"><select id="sortS"><option value="new">Sırala: Yeni → eski</option><option value="old">Eski → yeni</option><option value="az">Ad A → Z</option><option value="za">Ad Z → A</option><option value="big">Boyut: büyük → küçük</option><option value="small">Boyut: küçük → büyük</option></select></div>
+<div class="row"><select id="dateS"><option value="all">Tarih: hepsi</option><option value="today">Bugün</option><option value="7">Son 7 gün</option><option value="30">Son 30 gün</option><option value="year">Bu yıl</option><option value="custom">Özel aralık…</option></select>
+<select id="sizeS"><option value="all">Boyut: hepsi</option><option value="s1">1 MB altı</option><option value="s2">1–10 MB</option><option value="s3">10–100 MB</option><option value="s4">100 MB üstü</option></select></div>
+<div class="row" id="drange" style="display:none"><input type="date" id="d1"><input type="date" id="d2"></div>
+<div class="tabs" id="tabs"></div><div id="cnt" class="meta"></div><div id="list"></div><div id="info" class="meta" style="margin-top:10px"></div>
 </div>
 </div>
 </main>
+<div id="ed" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:20;align-items:center;justify-content:center;padding:16px">
+<div class="card" style="width:100%;max-width:520px;margin:0"><b id="edt">Düzenle</b>
+<input id="edn" placeholder="Başlık / ad" autocomplete="off" style="margin:8px 0">
+<textarea id="edo" rows="4" placeholder="Not — ör. ilkokul resmim, 3. sınıf"></textarea>
+<div id="edm" class="meta" style="margin:6px 0"></div>
+<div class="btns"><button id="eds">Kaydet</button><button class="g" id="edx">İptal</button></div></div></div>
 <div id="selbar"><button class="g" id="selall">Hepsini seç</button><button class="r" id="seldel">Sil (0)</button><button class="g" id="selx">İptal</button></div>
 <script>
-const $=s=>document.querySelector(s);let room="",timer,all=[],filter="all",sig="",selMode=false,sel=new Set();
+const $=s=>document.querySelector(s);let room="",timer,all=[],filter="all",sig="",selMode=false,sel=new Set(),ROOMS=[],ft;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fold=s=>String(s||"").replace(/[İIı]/g,"i").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
 const api=p=>"/api/"+encodeURIComponent(room)+p;
 const sz=n=>n>1e9?(n/1e9).toFixed(2)+" GB":n>1e6?(n/1e6).toFixed(1)+" MB":Math.ceil(n/1e3)+" KB";
 const dt=t=>new Date(t*1000).toLocaleString("tr-TR",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});
 const type=x=>x.kind=="text"?"text":x.mime.startsWith("image/")?"img":x.mime.startsWith("video/")?"video":x.mime.startsWith("audio/")?"audio":"file";
+const icon=x=>({text:"📝",img:"🖼️",video:"🎬",audio:"🎵",file:"📄"}[x.kind=="text"?"text":type(x)]);
+const setHtml=(el,h)=>{if(el.__h!==h){el.innerHTML=h;el.__h=h}};
 const TABS=[["all","Hepsi"],["text","Metin"],["img","Foto"],["audio","Ses"],["video","Video"],["file","Dosya"]];
 
 function showLogin(msg){clearInterval(timer);$("#app").style.display="none";$("#login").style.display="block";$("#selbar").style.display="none";if(msg)$("#lgst").textContent=msg}
 function showApp(){$("#login").style.display="none";$("#app").style.display="block"}
 async function bad(r){if(r.status==401){showLogin("Oturum bitti, tekrar giriş yap");return true}return false}
 
-/* ---- Odalar listesi ---- */
+/* ---- Odalar listesi: arama + sıralama ---- */
+function renderRooms(){const q=fold($("#rq").value.trim()),so=$("#rs").value;
+const a=ROOMS.filter(x=>!q||fold(x.name).includes(q));
+a.sort(so=="az"?(p,o)=>p.name.localeCompare(o.name,"tr"):so=="size"?(p,o)=>o.size-p.size:so=="count"?(p,o)=>o.count-p.count:so=="old"?(p,o)=>p.last-o.last:(p,o)=>o.last-p.last);
+$("#rlist").innerHTML=a.map(x=>`<div class="card room" data-n="${esc(x.name)}" onclick="openRoom(this.dataset.n)"><span class="ic">📁</span><div><b>${esc(x.name)}</b><div class="meta">${x.count} öğe · ${sz(x.size)} · ${dt(x.last)}</div></div></div>`).join("")
+||(ROOMS.length?'<p class="meta">Bu aramayla eşleşen oda yok.</p>':'<p class="meta">Henüz oda yok. Yukarıdan bir ad yazıp "Aç"a bas.</p>')}
 async function loadRooms(){clearInterval(timer);room="";selMode=false;sel.clear();$("#selbar").style.display="none";
-$("#box").style.display="none";$("#rooms").style.display="block";history.replaceState(null,"",location.pathname);
-try{const r=await fetch("/meta/rooms");if(await bad(r))return;const j=await r.json();
-$("#rlist").innerHTML=j.rooms.map(x=>`<div class="card room" data-n="${esc(x.name)}" onclick="openRoom(this.dataset.n)"><span class="ic">📁</span><div><b>${esc(x.name)}</b><div class="meta">${x.count} öğe · ${sz(x.size)} · ${dt(x.last)}</div></div></div>`).join("")||'<p class="meta">Henüz oda yok. Yukarıdan bir ad yazıp "Aç"a bas.</p>';
+$("#box").style.display="none";$("#rooms").style.display="block";history.replaceState(null,"",location.pathname);$("#rq").value="";$("#rfind").innerHTML="";
+try{const r=await fetch("/meta/rooms");if(await bad(r))return;const j=await r.json();ROOMS=j.rooms;renderRooms();
 $("#rinfo").textContent=`Sunucu: ${sz(j.total)} / ${sz(j.limit)} kullanıldı · hiçbir şey otomatik silinmez`}catch(e){}}
+$("#rs").onchange=renderRooms;
+$("#rq").addEventListener("input",()=>{renderRooms();clearTimeout(ft);const q=$("#rq").value.trim();if(q.length<2){$("#rfind").innerHTML="";return}
+ft=setTimeout(async()=>{try{const r=await fetch("/meta/search?q="+encodeURIComponent(q));if(await bad(r))return;const j=await r.json();
+$("#rfind").innerHTML=j.results.length?`<div class="meta" style="margin:12px 0 4px">Odaların içinde bulunanlar${j.more?" (ilk 100)":""}</div>`+j.results.map(x=>`<div class="card room" data-n="${esc(x.room)}" onclick="openRoom(this.dataset.n,$('#rq').value)"><span class="ic">${icon(x)}</span><div><b>${esc(x.name||x.snippet||"(adsız)")}</b><div class="meta">📁 ${esc(x.room)} · ${dt(x.t)}${x.kind=="file"?" · "+sz(x.size):""}</div>${x.note?`<div class="meta">📝 ${esc(x.note)}</div>`:""}</div></div>`).join(""):""}catch(e){}},300)});
 $("#mk").onclick=async()=>{const n=$("#nr").value.trim();if(!n)return;
 const r=await fetch("/meta/rooms",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:n})});
 if(await bad(r))return;if(!r.ok){$("#rst").textContent=await r.text();return}$("#rst").textContent="";$("#nr").value="";openRoom((await r.json()).name)};
 $("#nr").onkeydown=e=>{if(e.key=="Enter")$("#mk").click()};
 
 /* ---- Oda ---- */
-window.openRoom=n=>{room=n;history.replaceState(null,"","#"+encodeURIComponent(n));$("#rooms").style.display="none";$("#box").style.display="block";
-$("#rt").textContent=n;selMode=false;sel.clear();filter="all";sig="";all=[];$("#list").innerHTML="";$("#st").textContent="";load();clearInterval(timer);timer=setInterval(load,3000)};
+function resetFilters(q){$("#q").value=q||"";$("#sortS").value="new";$("#dateS").value="all";$("#sizeS").value="all";$("#d1").value="";$("#d2").value="";$("#drange").style.display="none";filter="all"}
+window.openRoom=(n,q)=>{room=n;history.replaceState(null,"","#"+encodeURIComponent(n));$("#rooms").style.display="none";$("#box").style.display="block";
+$("#rt").textContent=n;selMode=false;sel.clear();resetFilters(q);sig="";all=[];$("#list").innerHTML="";$("#st").textContent="";load();clearInterval(timer);timer=setInterval(load,3000)};
 $("#back").onclick=loadRooms;
-function tabs(){$("#tabs").innerHTML=TABS.map(([k,v])=>`<button class="${k==filter?"on":""}" onclick="filter='${k}';render(true)">${v}</button>`).join("")}
+function tabs(){setHtml($("#tabs"),TABS.map(([k,v])=>`<button class="${k==filter?"on":""}" onclick="filter='${k}';render(true)">${v}</button>`).join(""))}
 function selUi(){$("#selbar").style.display=selMode?"flex":"none";$("#seldel").textContent=`Sil (${sel.size})`;$("#selb").textContent=selMode?"Seçimi kapat":"Seç"}
-function render(force){const a=all.filter(x=>filter=="all"||type(x)==filter);const s=filter+selMode+[...sel].join()+a.map(x=>x.id).join();
+function isActive(){return $("#q").value.trim()||$("#dateS").value!="all"||$("#sizeS").value!="all"||filter!="all"}
+window.clr=()=>{resetFilters("");render(true)};
+function view(){const q=fold($("#q").value.trim()),ds=$("#dateS").value,ss=$("#sizeS").value,so=$("#sortS").value,MB=1048576,day=864e5,now=Date.now();let t0=0,t1=Infinity;
+if(ds=="today"){const d=new Date();d.setHours(0,0,0,0);t0=d.getTime()}else if(ds=="7")t0=now-7*day;else if(ds=="30")t0=now-30*day;
+else if(ds=="year")t0=new Date(new Date().getFullYear(),0,1).getTime();
+else if(ds=="custom"){if($("#d1").value)t0=new Date($("#d1").value+"T00:00:00").getTime();if($("#d2").value)t1=new Date($("#d2").value+"T23:59:59").getTime()}
+const S=x=>x.kind=="text"?x.text.length:x.size,N=x=>x.name||(x.text||"").slice(0,40);
+const a=all.filter(x=>{if(filter!="all"&&type(x)!=filter)return false;const t=x.t*1000;if(t<t0||t>t1)return false;const s=S(x);
+if(ss=="s1"&&!(s<MB))return false;if(ss=="s2"&&!(s>=MB&&s<10*MB))return false;if(ss=="s3"&&!(s>=10*MB&&s<100*MB))return false;if(ss=="s4"&&!(s>=100*MB))return false;
+if(q&&!fold((x.name||"")+" "+(x.note||"")+" "+(x.text||"")+" "+(x.mime||"")).includes(q))return false;return true});
+a.sort(so=="old"?(p,o)=>p.t-o.t:so=="az"?(p,o)=>N(p).localeCompare(N(o),"tr"):so=="za"?(p,o)=>N(o).localeCompare(N(p),"tr"):so=="big"?(p,o)=>S(o)-S(p):so=="small"?(p,o)=>S(p)-S(o):(p,o)=>o.t-p.t);
+return a}
+function render(force){const a=view();
+const s=[filter,selMode,[...sel].join(),$("#q").value,$("#sortS").value,$("#dateS").value,$("#sizeS").value,$("#d1").value,$("#d2").value,all.map(x=>x.id+"|"+(x.name||"")+"|"+(x.note||"")).join()].join("¦");
 if(!force&&s==sig)return;sig=s;tabs();selUi();
-$("#list").innerHTML=a.map(x=>{const t=type(x),u=api("/"+x.id);let b;
-const del=selMode?"":`<button class="r" onclick="del('${x.id}')">Sil</button>`;
-if(t=="text")b=`<pre>${esc(x.text)}</pre><div class="btns"><button class="g" onclick="cp('${x.id}')">Kopyala</button>${del}</div>`;
+setHtml($("#cnt"),`${a.length} / ${all.length} öğe`+(isActive()?` · <a href="#" onclick="clr();return false">Filtreleri temizle</a>`:""));
+setHtml($("#list"),a.map(x=>{const t=type(x),u=api("/"+x.id);let b;
+const acts=selMode?"":`<button class="g" onclick="ren('${x.id}')">Düzenle</button><button class="r" onclick="del('${x.id}')">Sil</button>`;
+if(t=="text")b=`${x.name?`<b>${esc(x.name)}</b><br>`:""}<pre>${esc(x.text)}</pre>${x.note?`<div class="note">${esc(x.note)}</div>`:""}<div class="btns"><button class="g" onclick="cp('${x.id}')">Kopyala</button>${acts}</div>`;
 else{const pv=t=="img"?`<a href="${u}?inline=1" target="_blank"><img class="pv" loading="lazy" src="${u}?inline=1"></a>`
 :t=="video"?`<video class="pv" controls preload="metadata" src="${u}?inline=1"></video>`
 :t=="audio"?`<audio controls preload="none" src="${u}?inline=1"></audio>`:"";
-b=`<b>${esc(x.name)}</b> <span class="meta">${sz(x.size)}</span>${pv}<div class="btns"><a href="${u}"><button>İndir</button></a>${del}</div>`}
+b=`<b>${esc(x.name)}</b> <span class="meta">${sz(x.size)}</span>${pv}${x.note?`<div class="note">${esc(x.note)}</div>`:""}<div class="btns"><a href="${u}"><button>İndir</button></a>${acts}</div>`}
 const inner=`<div class="meta">${dt(x.t)}</div>${b}`;
-return `<div class="card">${selMode?`<div class="sel"><input type="checkbox" ${sel.has(x.id)?"checked":""} onchange="tg('${x.id}')"><div>${inner}</div></div>`:inner}</div>`}).join("")||'<p class="meta">Bu odada henüz bir şey yok.</p>'}
+return `<div class="card">${selMode?`<div class="sel"><input type="checkbox" ${sel.has(x.id)?"checked":""} onchange="tg('${x.id}')"><div>${inner}</div></div>`:inner}</div>`}).join("")
+||`<p class="meta">${all.length?"Bu filtrelerle eşleşen öğe yok.":"Bu odada henüz bir şey yok."}</p>`)}
+["q","sortS","dateS","sizeS","d1","d2"].forEach(id=>(["sortS","dateS","sizeS"].includes(id)?["input","change"]:["input"]).forEach(ev=>$("#"+id).addEventListener(ev,()=>{if(id=="dateS")$("#drange").style.display=$("#dateS").value=="custom"?"flex":"none";render(true)})));
 window.tg=id=>{sel.has(id)?sel.delete(id):sel.add(id);selUi()};
 $("#selb").onclick=()=>{selMode=!selMode;sel.clear();render(true)};
 $("#selx").onclick=()=>{selMode=false;sel.clear();render(true)};
-$("#selall").onclick=()=>{const a=all.filter(x=>filter=="all"||type(x)==filter);if(a.every(x=>sel.has(x.id)))sel.clear();else a.forEach(x=>sel.add(x.id));render(true)};
+$("#selall").onclick=()=>{const a=view();if(a.every(x=>sel.has(x.id)))sel.clear();else a.forEach(x=>sel.add(x.id));render(true)};
 $("#seldel").onclick=async()=>{if(!sel.size)return;if(!confirm(`${sel.size} öğe kalıcı olarak silinsin mi?`))return;
 const r=await fetch(api("/delete"),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({ids:[...sel]})});
 if(await bad(r))return;if(!r.ok){$("#st").textContent=await r.text();return}selMode=false;sel.clear();load()};
@@ -423,19 +564,25 @@ $("#delroom").onclick=async()=>{if(!confirm(`"${room}" odası ve içindeki HER �
 const r=await fetch(api(""),{method:"DELETE"});if(await bad(r))return;if(!r.ok){$("#st").textContent=await r.text();return}loadRooms()};
 async function load(){try{const r=await fetch(api(""));if(await bad(r))return;if(!r.ok){$("#st").textContent=await r.text();return}
 const j=await r.json();all=j.items;if(j.name)$("#rt").textContent=j.name;render();
-$("#info").textContent=`${all.length} öğe · bu oda ${sz(j.used)} · sunucu ${sz(j.total)} / ${sz(j.limit)} · `+(j.ttl?`${Math.round(j.ttl/86400)} gün sonra silinir`:"otomatik silinmez")}catch(e){}}
+$("#info").textContent=`Bu oda ${sz(j.used)} · sunucu ${sz(j.total)} / ${sz(j.limit)} · `+(j.ttl?`${Math.round(j.ttl/86400)} gün sonra silinir`:"otomatik silinmez")}catch(e){}}
 window.cp=id=>navigator.clipboard.writeText(all.find(i=>i.id==id).text);
+let edId="";
+window.ren=id=>{const x=all.find(i=>i.id==id);if(!x)return;edId=id;$("#edt").textContent=x.kind=="text"?"Metin başlığı ve notu":"Başlık ve not";
+$("#edn").value=x.name||"";$("#edn").placeholder=x.kind=="text"?"Başlık (boş bırakırsan kalkar)":"Başlık / ad (uzantı kalır)";$("#edo").value=x.note||"";$("#edm").textContent="";$("#ed").style.display="flex";setTimeout(()=>$("#edn").focus(),50)};
+$("#edx").onclick=()=>{$("#ed").style.display="none"};
+$("#eds").onclick=async()=>{const r=await fetch(api("/"+edId),{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:$("#edn").value,note:$("#edo").value})});
+if(await bad(r)){$("#ed").style.display="none";return}if(!r.ok){$("#edm").textContent=await r.text();return}$("#ed").style.display="none";load()};
 window.del=async id=>{if(!confirm("Silinsin mi?"))return;const r=await fetch(api("/"+id),{method:"DELETE"});if(await bad(r))return;if(!r.ok)$("#st").textContent=await r.text();load()};
 $("#send").onclick=async()=>{const t=$("#txt").value;if(!t.trim())return;
-const r=await fetch(api("/text"),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:t})});
-if(await bad(r))return;if(!r.ok){$("#st").textContent=await r.text();return}$("#txt").value="";load()};
+const r=await fetch(api("/text"),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:t,name:$("#ttl").value})});
+if(await bad(r))return;if(!r.ok){$("#st").textContent=await r.text();return}$("#txt").value="";$("#ttl").value="";load()};
 $("#paste").onclick=async()=>{$("#txt").value=await navigator.clipboard.readText()};
-function up1(f,n,N){return new Promise(res=>{const fd=new FormData();fd.append("f",f);const x=new XMLHttpRequest();
+function up1(f,n,N){return new Promise(res=>{const fd=new FormData();if(N==1&&$("#mtt").value.trim())fd.append("name",$("#mtt").value.trim());if($("#mnt").value.trim())fd.append("note",$("#mnt").value.trim());fd.append("f",f);const x=new XMLHttpRequest();
 x.open("POST",api("/file"));$("#bar").style.display="block";
 x.upload.onprogress=e=>{if(e.lengthComputable){$("#bi").style.width=(e.loaded/e.total*100)+"%";$("#st").textContent=`Yükleniyor ${n}/${N}: ${f.name} %${Math.round(e.loaded/e.total*100)}`}};
 x.onload=()=>{if(x.status==401)showLogin("Oturum bitti, tekrar giriş yap");else if(x.status>=300)$("#st").textContent=x.responseText.slice(0,150);res(x.status<300)};x.onerror=()=>{$("#st").textContent="Bağlantı hatası";res(false)};x.send(fd)})}
 async function up(files){files=[...files];let ok=0;for(let i=0;i<files.length;i++)if(await up1(files[i],i+1,files.length))ok++;
-$("#bar").style.display="none";$("#bi").style.width="0";if(ok==files.length)$("#st").textContent=`${ok} dosya yüklendi ✓`;load()}
+$("#bar").style.display="none";$("#bi").style.width="0";if(ok==files.length){$("#st").textContent=`${ok} dosya yüklendi ✓ (başlık/not için "Düzenle")`;$("#mtt").value="";$("#mnt").value=""}load()}
 $("#pick").onclick=e=>{e.preventDefault();$("#file").click()};$("#file").onchange=e=>{up(e.target.files);e.target.value=""};
 const d=$("#drop");["dragover","dragenter"].forEach(n=>d.addEventListener(n,e=>{e.preventDefault();d.classList.add("on")}));
 ["dragleave","drop"].forEach(n=>d.addEventListener(n,e=>{e.preventDefault();d.classList.remove("on")}));

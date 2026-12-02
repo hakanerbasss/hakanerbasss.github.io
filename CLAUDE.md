@@ -147,6 +147,7 @@ girince görür ve indirir (geçmişli). Diğer projelerden **tamamen bağımsı
 - **Parola/ayar (repo dışı):** `/root/kodbox.env` (`KODBOX_PASS`). **Veri:** `/root/kodbox-data` (yedek alırken bunlar).
 - **Tek giriş şifresi** (`KODBOX_PASS`): sayfa önce şifre ister (30 gün çerez), sonra kodla kutu açılır. Şifreyi değiştirmek: `/root/kodbox.env` düzenle + `systemctl restart transfer` (eski oturumlar düşer).
 - **Odalar kalıcı:** girişten sonra "Odalarım" ekranı (Ehliyet, Şifreler gibi adlı odalar, Türkçe karakter olur). **HİÇBİR ŞEY otomatik silinmez** (`KODBOX_TTL=0`); öğeyi, seçilenleri veya odayı kullanıcı siler.
+- **Başlık + not + arama:** her öğeye başlık ve altında görünen not eklenir (yüklerken "Başlık / not ekle" ya da sonradan "Düzenle"; uzantı korunur). Oda içinde arama (ad/not/metin), tür sekmeleri, tarih/boyut filtresi, sıralama; oda listesinde oda adı arama + sıralama + TÜM odaların içinde arama (`/meta/search`). Arama Türkçe aksan/büyük-küçük harf duyarsız (`sifre` = `Şifre`).
 - **Disk koruması (silmeden):** toplam `KODBOX_TOTAL_MB` (5 GB) dolarsa veya diskte 1,5 GB'dan az boş kalırsa YENİ yükleme reddedilir; eski veriye dokunulmaz.
 - **Güncelleme:** `cd ~/hakanerbasss.github.io && git pull --ff-only && DOMAIN=transfer.wizaicorp.com bash transfer/setup.sh` (HTTPS'li nginx dosyasına dokunmaz). Detay: `transfer/app.py` başındaki açıklama.
 
