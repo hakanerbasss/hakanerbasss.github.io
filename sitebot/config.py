@@ -43,7 +43,7 @@ RESERVED_SUBDOMAINS = {
     "www", "panel", "kur", "api", "admin", "mail", "smtp", "imap", "ftp",
     "ns1", "ns2", "cdn", "static", "assets", "img", "blog", "test", "dev",
     "staging", "wa", "bathonea", "hakanerbas", "app", "portal", "shop",
-    "demo", "docs", "status", "git", "vpn", "db", "s3", "media",
+    "demo", "docs", "status", "git", "vpn", "db", "s3", "media", "transfer",
 }
 
 _cache: dict[str, Any] | None = None

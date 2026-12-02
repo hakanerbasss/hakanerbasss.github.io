@@ -136,6 +136,17 @@ instube'den **tamamen bağımsız**.
 
 Detay: `sitebot/README.md`.
 
+## Transfer — kodla dosya/metin transferi
+
+`transfer/` klasörü. Bir kod yaz, metin/foto/ses/video/dosya yükle; başka cihazda aynı kodu
+girince görür ve indirir (geçmişli). Diğer projelerden **tamamen bağımsız**.
+
+- **Port:** `8004` (yalnız 127.0.0.1) · **Erişim:** `https://transfer.wizaicorp.com/` (planlanan; sunucuya kurulum ve DNS bekliyor)
+- **Servis:** `systemctl status transfer` · **Kurulum/güncelleme:** `DOMAIN=transfer.wizaicorp.com bash transfer/setup.sh`
+- **Python ortamı:** `transfer/.venv` (kendi venv'i). Sistem Python'una `pip install` YOK.
+- **Parola/ayar (repo dışı):** `/root/kodbox.env` (`KODBOX_PASS`). **Veri:** `/root/kodbox-data` (yedek alırken bunlar).
+- Yükleme/silme parola ister; görme/indirme sadece kodla. Detay: `transfer/app.py` başındaki açıklama.
+
 ## Diğer Klasörler
 
 - `custom-production/` — supertonic-web'e bağımsız, Cowork oturumlarının (Playwright ile

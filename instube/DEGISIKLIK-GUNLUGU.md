@@ -173,6 +173,17 @@ Kayıt şablonu — kopyala, doldur, **en üste** yapıştır:
 
 ## Kayıtlar
 
+### 02.12.2026 — transfer/: kodla dosya/metin transferi (yeni, bağımsız servis)
+**Commit:** `bu commit` · **Dal:** `main` · **Durum:** yeni servis, port 8004 — sunucuya kurulum bekliyor
+
+- `transfer/app.py` (Flask): kod yaz → metin/foto/ses/video/dosya yükle, aynı kodu giren görür/indirir; geçmiş, tarih, önizleme. Yükleme/silme için parola (`KODBOX_PASS`), görme/indirme sadece kodla.
+- Diğer projelerden bağımsız: kendi venv'i (`transfer/.venv`), `deploy/systemd/transfer.service`, `deploy/nginx/transfer.conf`, kurulum `transfer/setup.sh` (tekrar çalıştırılabilir; nginx testi geçmezse geri alır; başka servise dokunmaz).
+- Veri ve parola repo DIŞINDA: `/root/kodbox-data`, `/root/kodbox.env` (git reset --hard silmez).
+- `.github/workflows/transfer-deploy.yml`: şimdilik SADECE elle tetiklenir (hedef sunucu netleşmedi; push'ta yanlış sunucuya kurulmasın).
+- `sitebot/config.py`: `transfer` ayrılmış subdomain listesine eklendi.
+- CV'deki "Transfer" sekmesi BİLEREK eklenmedi: servis yayında olmadan CV'de ölü link görünmesin. Servis çalışınca `cv/index.html` nav'ına `<a href="https://transfer.wizaicorp.com/">Transfer</a>` eklenecek.
+- Dikkat: DNS'te `transfer.wizaicorp.com` A kaydı sunucuya yönlendirilmeli, ilk kurulumda `SSL=1` ile certbot çalıştırılmalı.
+
 ### 22.08.2026 — Sıfırdan sunucu kurulumu (deploy/) — InsTube artık kendi venv'inde
 **Commit:** `bu commit` · **Dal:** `main` · **Durum:** sunucuda ÇALIŞTIRILMADI (yeni sunucu için hazırlandı)
 
