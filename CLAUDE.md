@@ -151,6 +151,12 @@ girince görür ve indirir (geçmişli). Diğer projelerden **tamamen bağımsı
 - **Disk koruması (silmeden):** toplam `KODBOX_TOTAL_MB` (5 GB) dolarsa veya diskte 1,5 GB'dan az boş kalırsa YENİ yükleme reddedilir; eski veriye dokunulmaz.
 - **Güncelleme:** `cd ~/hakanerbasss.github.io && git pull --ff-only && DOMAIN=transfer.wizaicorp.com bash transfer/setup.sh` (HTTPS'li nginx dosyasına dokunmaz). Detay: `transfer/app.py` başındaki açıklama.
 
+## CV adresi — cv.wizaicorp.com
+
+CV'nin güzel adresi `https://cv.wizaicorp.com/` — **Cloudflare Worker** (sunucudan bağımsız)
+ile `hakanerbasss.github.io`'ya ters vekil. Kod/kurulum: `deploy/cloudflare/`. GitHub Pages'e
+özel alan adı (CNAME) **bağlama** — tüm github.io adresleri (app-ads.txt, gizlilik sayfaları) yönlenir.
+
 ## Diğer Klasörler
 
 - `custom-production/` — supertonic-web'e bağımsız, Cowork oturumlarının (Playwright ile

@@ -173,6 +173,13 @@ Kayıt şablonu — kopyala, doldur, **en üste** yapıştır:
 
 ## Kayıtlar
 
+### 02.12.2026 — cv.wizaicorp.com: sunucudan bağımsız Cloudflare Worker
+**Dal:** main · **Durum:** dosya hazır, Cloudflare panelinde kurulum bekliyor
+
+- `deploy/cloudflare/cv-worker.js` + `README.md`: cv.wizaicorp.com → hakanerbasss.github.io ters vekil (adres çubuğu cv.wizaicorp.com kalır). Sunucuya bağlı değil.
+- GitHub Pages'e özel alan adı BAĞLANMADI (app-ads.txt / gizlilik sayfası adresleri bozulmasın).
+- `sitebot/config.py`: `RESERVED_SUBDOMAINS`'a `cv` eklendi.
+
 ### 02.12.2026 — transfer/: metin notları (başlık + kopyalanacak metin) cilası
 **Commit:** `bu commit` · **Dal:** `main` · **Durum:** sunucuda güncelleme bekliyor (git pull + setup.sh)
 
