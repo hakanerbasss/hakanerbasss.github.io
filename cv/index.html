@@ -15,6 +15,15 @@ body{margin:0;background:#e9edf0}
 .topnav a.on{background:#0f6a8e;color:#fff}
 .topnav a.dl{background:#fff;color:#12354a}
 .mw{position:relative}.mm{display:none;position:absolute;right:0;top:100%;margin-top:6px;background:#fff;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.28);min-width:190px;padding:6px;z-index:30}.mm.open{display:block}.mm a{display:block;color:#12354a;background:none;padding:10px 12px;font-size:14px;border-radius:8px;white-space:nowrap}.mm a:active,.mm a:hover{background:#e8f1f6}
+.hbtn{display:none;background:none;border:none;color:#fff;font-size:22px;line-height:1;padding:4px 10px;cursor:pointer}
+@media (max-width:640px){
+.hbtn{display:block}
+.nav-links{display:none;position:absolute;left:0;right:0;top:100%;flex-direction:column;align-items:stretch;gap:3px;background:#12354a;padding:8px;box-shadow:0 10px 24px rgba(0,0,0,.3);border-radius:0 0 10px 10px}
+.nav-links.open{display:flex}
+.nav-links a{width:100%;box-sizing:border-box;text-align:left}
+.mw{width:100%}
+.mm{position:static;width:100%;box-sizing:border-box;margin-top:3px;box-shadow:none;border:1px solid #1b4a63}
+}
 @media print{*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}.topnav{display:none}.page,.edu{zoom:1!important}.wrap{width:auto!important;overflow:visible!important}html,body{overflow:visible!important}}
 </style><style id="edu-css">
 .edu{width:794px;margin:16px auto 0;background:#fff;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.15);padding:16px 22px;box-sizing:border-box;font-family:'Inter',system-ui,sans-serif;border-left:6px solid #0f6a8e}
@@ -35,7 +44,7 @@ body{margin:0;background:#e9edf0}
 .po-edu .r span.y{color:#56626e;white-space:nowrap;font-size:10.5px}
 .po-ai{border:1px solid #cfdde6;border-left:4px solid #0f6a8e;border-radius:6px;padding:10px 14px;background:#f5f9fb;font-size:12px;line-height:1.45}
 .po-ai ul{margin:4px 0 0;padding-left:16px}
-</style></head><body><nav class="topnav"><span class="brand">Hakan Erbaş</span><a href="/cv/" class="on">CV</a><a href="/uygulamalarim/">Uygulamalarım</a><a href="https://transfer.wizaicorp.com/">Transfer</a><a href="https://github.com/hakanerbasss">GitHub</a><a href="https://www.youtube.com/@hakanerbasss">YouTube</a><a class="dl" href="/cv/Hakan-Erbas-CV.pdf" download>PDF indir</a><span class="mw"><a class="dl" id="moreBtn" href="#" aria-label="Daha fazla" style="font-size:18px;line-height:1;padding:5px 12px">⋮</a><div class="mm" id="moreMenu"><a href="#" data-a="link">🔗 Linki paylaş</a><a href="#" data-a="pdf">📄 PDF'i paylaş</a><a href="#" data-a="copy">📋 Linki kopyala</a><a href="/cv/Hakan-Erbas-CV.pdf" download>⬇️ PDF indir</a><a href="#" data-a="print">🖨️ Yazdır</a></div></span><a class="dl" id="installBtn" href="#" onclick="return false">Ana ekrana ekle</a></nav>
+</style></head><body><nav class="topnav"><span class="brand">Hakan Erbaş</span><button class="hbtn" id="hbtn" type="button" aria-label="Menü" aria-expanded="false">☰</button><div class="nav-links" id="navLinks"><a href="/cv/" class="on">CV</a><a href="/uygulamalarim/">Uygulamalarım</a><a href="https://transfer.wizaicorp.com/">Transfer</a><a href="https://github.com/hakanerbasss">GitHub</a><a href="https://www.youtube.com/@hakanerbasss">YouTube</a><a class="dl" href="/cv/Hakan-Erbas-CV.pdf" download>PDF indir</a><span class="mw"><a class="dl" id="moreBtn" href="#" aria-label="Daha fazla" style="font-size:18px;line-height:1;padding:5px 12px">⋮</a><div class="mm" id="moreMenu"><a href="#" data-a="link">🔗 Linki paylaş</a><a href="#" data-a="pdf">📄 PDF'i paylaş</a><a href="#" data-a="copy">📋 Linki kopyala</a><a href="/cv/Hakan-Erbas-CV.pdf" download>⬇️ PDF indir</a><a href="#" data-a="print">🖨️ Yazdır</a></div></span><a class="dl" id="installBtn" href="#" onclick="return false">Ana ekrana ekle</a></div></nav>
 <div class="wrap">
 <div class="po-hide" style="text-align:center;font-size:13px;color:#12354a;margin:2px 0 10px;font-weight:600">✅ İş arıyorum · Son güncelleme: <span class="gd">2 Aralık 2026</span></div>
 <div class="edu" id="edu"><h2>Eğitim</h2>
@@ -320,6 +329,12 @@ body{margin:0;background:#e9edf0}
 <div>• <b style="color:#12354a">Teknik iş ve öğrenme:</b> Tamir, devre ve mekanik projelerde araştırma, hesap ve problem çözme için yapay zekâdan yararlanıyorum.</div>
 </div></div>
 <script>
+(function(){var hb=document.getElementById('hbtn'),nl=document.getElementById('navLinks');if(!hb||!nl)return;
+function setOpen(o){nl.classList.toggle('open',o);hb.setAttribute('aria-expanded',o?'true':'false');hb.textContent=o?'✕':'☰'}
+hb.addEventListener('click',function(e){e.stopPropagation();setOpen(!nl.classList.contains('open'))});
+nl.addEventListener('click',function(e){var a=e.target.closest('a');if(a&&a.id!=='moreBtn'&&!a.closest('.mm'))setOpen(false)});
+document.addEventListener('click',function(e){if(nl.classList.contains('open')&&!nl.contains(e.target)&&e.target!==hb)setOpen(false)});
+})();
 (function(){var mb=document.getElementById('moreBtn'),mm=document.getElementById('moreMenu');if(!mb)return;
 var U='https://cv.wizaicorp.com/',P='/cv/Hakan-Erbas-CV.pdf',T='Hakan Erbaş – CV';
 function close(){mm.classList.remove('open')}
