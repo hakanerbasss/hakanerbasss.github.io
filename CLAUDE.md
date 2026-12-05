@@ -136,26 +136,31 @@ instube'den **tamamen bağımsız**.
 
 Detay: `sitebot/README.md`.
 
-## Transfer — kodla dosya/metin transferi
+## Transfer — kodla dosya/metin transferi → **kendi deposuna taşındı**
 
-`transfer/` klasörü. Bir kod yaz, metin/foto/ses/video/dosya yükle; başka cihazda aynı kodu
-girince görür ve indirir (geçmişli). Diğer projelerden **tamamen bağımsız**.
+Bu depoda **değil**: https://github.com/hakanerbasss/transfer (2026-12-05, git geçmişiyle
+birlikte ayrıştırıldı). Bir kod yaz, metin/foto/ses/video/dosya yükle; başka cihazda aynı
+kodu girince görür ve indirir (geçmişli). Diğer projelerden **tamamen bağımsız**.
 
-- **Port:** `8004` (yalnız 127.0.0.1) · **Erişim:** `https://transfer.wizaicorp.com/` (CV'deki "Transfer" sekmesi) · **Sunucu:** TİS/Bathonea sunucusu `31.77.69.130` (Bathonea ile aynı makine, ayrı servis)
-- **Servis:** `systemctl status transfer` · **Kurulum/güncelleme:** `DOMAIN=transfer.wizaicorp.com bash transfer/setup.sh`
-- **Python ortamı:** `transfer/.venv` (kendi venv'i). Sistem Python'una `pip install` YOK.
+- **Port:** `8004` (yalnız 127.0.0.1) · **Erişim:** `https://transfer.wizaicorp.com/` (CV'deki "Transfer" sekmesi) · **Sunucu:** TİS/Bathonea sunucusu `31.77.69.130` (Bathonea ile aynı makine, ayrı servis), kod sunucuda `~/transfer` altında
+- **Servis:** `systemctl status transfer` · **Kurulum/güncelleme (sunucuda elle):** `cd ~/transfer && git pull && DOMAIN=transfer.wizaicorp.com bash setup.sh`
+- **GitHub Actions ile deploy:** `hakanerbasss/transfer` reposunun `.github/workflows/transfer-deploy.yml`'i (sadece elle tetiklenir). Secret'ları: `SSH_HOST`, `SSH_USER`, `SSH_KEY`, `SSH_KEY` passphrase'li ise ayrıca `SSH_PASSPHRASE`.
+- **Python ortamı:** kendi `.venv`'i (repo kökünde). Sistem Python'una `pip install` YOK.
 - **Parola/ayar (repo dışı):** `/root/kodbox.env` (`KODBOX_PASS`). **Veri:** `/root/kodbox-data` (yedek alırken bunlar).
 - **Tek giriş şifresi** (`KODBOX_PASS`): sayfa önce şifre ister (30 gün çerez), sonra kodla kutu açılır. Şifreyi değiştirmek: `/root/kodbox.env` düzenle + `systemctl restart transfer` (eski oturumlar düşer).
 - **Odalar kalıcı:** girişten sonra "Odalarım" ekranı (Ehliyet, Şifreler gibi adlı odalar, Türkçe karakter olur). **HİÇBİR ŞEY otomatik silinmez** (`KODBOX_TTL=0`); öğeyi, seçilenleri veya odayı kullanıcı siler.
 - **Başlık + not + arama:** her öğeye başlık ve altında görünen not eklenir (yüklerken "Başlık / not ekle" ya da sonradan "Düzenle"; uzantı korunur). Oda içinde arama (ad/not/metin), tür sekmeleri, tarih/boyut filtresi, sıralama; oda listesinde oda adı arama + sıralama + TÜM odaların içinde arama (`/meta/search`). Arama Türkçe aksan/büyük-küçük harf duyarsız (`sifre` = `Şifre`).
 - **Disk koruması (silmeden):** toplam `KODBOX_TOTAL_MB` (5 GB) dolarsa veya diskte 1,5 GB'dan az boş kalırsa YENİ yükleme reddedilir; eski veriye dokunulmaz.
-- **Güncelleme:** `cd ~/hakanerbasss.github.io && git pull --ff-only && DOMAIN=transfer.wizaicorp.com bash transfer/setup.sh` (HTTPS'li nginx dosyasına dokunmaz). Detay: `transfer/app.py` başındaki açıklama.
+- Detay: `transfer` reposundaki `README.md` ve `app.py` başındaki açıklama.
 
 ## CV adresi — cv.wizaicorp.com
 
-CV'nin güzel adresi `https://cv.wizaicorp.com/` — **Cloudflare Worker** (sunucudan bağımsız)
-ile `hakanerbasss.github.io`'ya ters vekil. Kod/kurulum: `deploy/cloudflare/`. GitHub Pages'e
-özel alan adı (CNAME) **bağlama** — tüm github.io adresleri (app-ads.txt, gizlilik sayfaları) yönlenir.
+CV sitesinin kodu bu depoda **değil**: https://github.com/hakanerbasss/cv (2026-12-05, git
+geçmişiyle birlikte ayrıştırıldı, kendi GitHub Pages'i ile `hakanerbasss.github.io/cv/`
+adresinde yayında). `https://cv.wizaicorp.com/` — **Cloudflare Worker** (sunucudan bağımsız)
+ile `hakanerbasss.github.io`'ya ters vekil. Worker kodu/kurulumu bu depoda kalmaya devam
+ediyor: `deploy/cloudflare/`. GitHub Pages'e özel alan adı (CNAME) **bağlama** — tüm
+github.io adresleri (app-ads.txt, gizlilik sayfaları) yönlenir.
 
 ## Diğer Klasörler
 
